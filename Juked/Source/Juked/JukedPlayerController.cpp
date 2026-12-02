@@ -74,3 +74,14 @@ bool AJukedPlayerController::ShouldUseTouchControls() const
 	// are we on a mobile platform? Should we force touch?
 	return SVirtualJoystick::ShouldDisplayTouchInterface() || bForceTouchControls;
 }
+
+void AJukedPlayerController::SetBaseFieldOfView(float NewFieldOfView)
+{
+	BaseFieldOfView = FMath::Clamp(NewFieldOfView, MinFieldOfView, MaxFieldOfView);
+	SaveConfig();
+}
+
+void AJukedPlayerController::SetFieldOfView(float NewFieldOfView)
+{
+	SetBaseFieldOfView(NewFieldOfView);
+}

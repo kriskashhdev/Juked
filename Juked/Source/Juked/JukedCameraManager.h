@@ -19,4 +19,9 @@ public:
 
 	/** Constructor */
 	AJukedCameraManager();
+
+protected:
+
+	/** Adds the character's movement camera roll (wall running, sliding) */
+	virtual void UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime) override;
 };

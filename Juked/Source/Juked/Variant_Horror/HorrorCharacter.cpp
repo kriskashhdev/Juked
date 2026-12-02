@@ -22,6 +22,9 @@ AHorrorCharacter::AHorrorCharacter()
 	SpotLight->AttenuationRadius = 1050.0f;
 	SpotLight->InnerConeAngle = 18.7f;
 	SpotLight->OuterConeAngle = 45.24f;
+
+	// the horror variant uses its own stamina-based sprint instead of the advanced movement set
+	bEnableAdvancedMovement = false;
 }
 
 void AHorrorCharacter::BeginPlay()
