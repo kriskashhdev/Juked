@@ -1,0 +1,33 @@
+# Unreal Engine
+**/Binaries/
+**/Intermediate/
+**/DerivedDataCache/
+**/Saved/
+**/Build/
+**/.vs/
+**/.idea/
+**/.vscode/
+
+# Generated project files
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+
+# Compiled / debug
+*.pdb
+*.obj
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+
+# OS
+Thumbs.db
+.DS_Store
