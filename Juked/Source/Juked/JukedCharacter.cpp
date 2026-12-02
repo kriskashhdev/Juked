@@ -9,8 +9,12 @@
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Juked.h"
+#include "JukedMovementComponent.h"
+#include "InputAction.h"
+#include "UObject/ConstructorHelpers.h"
 
-AJukedCharacter::AJukedCharacter()
+AJukedCharacter::AJukedCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UJukedMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);
@@ -39,9 +43,23 @@ AJukedCharacter::AJukedCharacter()
 
 	GetCapsuleComponent()->SetCapsuleSize(34.0f, 96.0f);
 
-	// Configure character movement
+	// Configure character movement. Ground feel and air control come from UJukedMovementConfig
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
-	GetCharacterMovement()->AirControl = 0.5f;
+
+	// Default movement input actions. Can be overridden in Blueprint
+	static ConstructorHelpers::FObjectFinder<UInputAction> SprintFinder(TEXT("/Game/Input/Actions/IA_Sprint.IA_Sprint"));
+	static ConstructorHelpers::FObjectFinder<UInputAction> CrouchFinder(TEXT("/Game/Input/Actions/IA_Crouch.IA_Crouch"));
+	static ConstructorHelpers::FObjectFinder<UInputAction> ProneFinder(TEXT("/Game/Input/Actions/IA_Prone.IA_Prone"));
+	static ConstructorHelpers::FObjectFinder<UInputAction> ADSFinder(TEXT("/Game/Input/Actions/IA_ADS.IA_ADS"));
+	MoveSprintAction = SprintFinder.Object;
+	MoveCrouchAction = CrouchFinder.Object;
+	MoveProneAction = ProneFinder.Object;
+	MoveADSAction = ADSFinder.Object;
+}
+
+UJukedMovementComponent* AJukedCharacter::GetJukedMovement() const
+{
+	return Cast<UJukedMovementComponent>(GetCharacterMovement());
 }
 
 void AJukedCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -59,6 +77,26 @@ void AJukedCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 		// Looking/Aiming
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AJukedCharacter::LookInput);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AJukedCharacter::LookInput);
+
+		// Movement abilities. The movement component decides what each input does in the current state
+		if (MoveSprintAction)
+		{
+			EnhancedInputComponent->BindAction(MoveSprintAction, ETriggerEvent::Started, this, &AJukedCharacter::SprintStarted);
+			EnhancedInputComponent->BindAction(MoveSprintAction, ETriggerEvent::Completed, this, &AJukedCharacter::SprintCompleted);
+		}
+		if (MoveCrouchAction)
+		{
+			EnhancedInputComponent->BindAction(MoveCrouchAction, ETriggerEvent::Started, this, &AJukedCharacter::DoCrouchToggle);
+		}
+		if (MoveProneAction)
+		{
+			EnhancedInputComponent->BindAction(MoveProneAction, ETriggerEvent::Started, this, &AJukedCharacter::DoProneToggle);
+		}
+		if (MoveADSAction)
+		{
+			EnhancedInputComponent->BindAction(MoveADSAction, ETriggerEvent::Started, this, &AJukedCharacter::ADSStarted);
+			EnhancedInputComponent->BindAction(MoveADSAction, ETriggerEvent::Completed, this, &AJukedCharacter::ADSCompleted);
+		}
 	}
 	else
 	{
@@ -117,4 +155,36 @@ void AJukedCharacter::DoJumpEnd()
 {
 	// pass StopJumping to the character
 	StopJumping();
+}
+
+void AJukedCharacter::DoSprint(bool bPressed)
+{
+	if (UJukedMovementComponent* Move = GetJukedMovement())
+	{
+		Move->SetSprintHeld(bPressed);
+	}
+}
+
+void AJukedCharacter::DoCrouchToggle()
+{
+	if (UJukedMovementComponent* Move = GetJukedMovement())
+	{
+		Move->ToggleCrouch();
+	}
+}
+
+void AJukedCharacter::DoProneToggle()
+{
+	if (UJukedMovementComponent* Move = GetJukedMovement())
+	{
+		Move->ToggleProne();
+	}
+}
+
+void AJukedCharacter::DoADS(bool bPressed)
+{
+	if (UJukedMovementComponent* Move = GetJukedMovement())
+	{
+		Move->SetADS(bPressed);
+	}
 }

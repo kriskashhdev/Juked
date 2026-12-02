@@ -25,6 +25,7 @@ public class Juked : ModuleRules
 
 		PublicIncludePaths.AddRange(new string[] {
 			"Juked",
+			"Juked/Movement",
 			"Juked/Variant_Horror",
 			"Juked/Variant_Horror/UI",
 			"Juked/Variant_Shooter",

@@ -48,9 +48,25 @@ protected:
 	/** Mouse Look Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	class UInputAction* MouseLookAction;
+
+	/** Sprint Input Action (press again while sprinting for tactical sprint) */
+	UPROPERTY(EditAnywhere, Category ="Input|Movement")
+	UInputAction* MoveSprintAction;
+
+	/** Crouch Input Action (slides while sprinting) */
+	UPROPERTY(EditAnywhere, Category ="Input|Movement")
+	UInputAction* MoveCrouchAction;
+
+	/** Prone Input Action (dives while sprinting) */
+	UPROPERTY(EditAnywhere, Category ="Input|Movement")
+	UInputAction* MoveProneAction;
+
+	/** Aim Down Sights Input Action (movement speed modifier) */
+	UPROPERTY(EditAnywhere, Category ="Input|Movement")
+	UInputAction* MoveADSAction;
 	
 public:
-	AJukedCharacter();
+	AJukedCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 protected:
 
@@ -76,6 +92,27 @@ protected:
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoJumpEnd();
 
+	/** Sprint input pressed or released */
+	UFUNCTION(BlueprintCallable, Category="Input")
+	virtual void DoSprint(bool bPressed);
+
+	/** Crouch input pressed */
+	UFUNCTION(BlueprintCallable, Category="Input")
+	virtual void DoCrouchToggle();
+
+	/** Prone input pressed */
+	UFUNCTION(BlueprintCallable, Category="Input")
+	virtual void DoProneToggle();
+
+	/** Aim input pressed or released */
+	UFUNCTION(BlueprintCallable, Category="Input")
+	virtual void DoADS(bool bPressed);
+
+	void SprintStarted() { DoSprint(true); }
+	void SprintCompleted() { DoSprint(false); }
+	void ADSStarted() { DoADS(true); }
+	void ADSCompleted() { DoADS(false); }
+
 protected:
 
 	/** Set up input action bindings */
@@ -89,6 +126,9 @@ public:
 
 	/** Returns first person camera component **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+
+	/** Returns the movement component as UJukedMovementComponent **/
+	class UJukedMovementComponent* GetJukedMovement() const;
 
 };
 
